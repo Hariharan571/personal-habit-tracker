@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
@@ -15,8 +17,10 @@ dotenv.config();
 const app = express();
 
 // Configure CORS so the React frontend can communicate with this backend
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-  .split(',')
+const allowedOrigins = [
+  ...(process.env.CLIENT_URL || 'http://localhost:5173').split(','),
+  process.env.RENDER_EXTERNAL_URL || '',
+]
   .map((origin) => origin.trim())
   .filter(Boolean);
 
@@ -52,6 +56,23 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/habits', habitRoutes);
 app.use('/api/progress', progressRoutes);
+
+// Serve built React frontend when running in production (single-service Render deployment)
+const frontendDistPath = path.resolve(__dirname, '..', 'frontend', 'dist');
+if (
+  process.env.NODE_ENV === 'production' &&
+  fs.existsSync(path.join(frontendDistPath, 'index.html'))
+) {
+  app.use(express.static(frontendDistPath));
+
+  // Send React's index.html for any non-API client-side route (e.g. /dashboard, /habits)
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) {
+      return next();
+    }
+    return res.sendFile(path.join(frontendDistPath, 'index.html'));
+  });
+}
 
 // 404 & global error middleware
 app.use(notFound);

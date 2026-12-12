@@ -75,4 +75,31 @@ describe('Express API Security & Health Smoke Tests', () => {
     assert.equal(res.status, 404);
     assert.equal(res.body.success, false);
   });
+
+  it('serves React index.html for client routes when NODE_ENV=production', async () => {
+    const prevEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    delete require.cache[require.resolve('../server')];
+    const prodApp = require('../server');
+
+    const { PassThrough } = require('node:stream');
+    const http = require('node:http');
+
+    const status = await new Promise((resolve) => {
+      const req = new http.IncomingMessage(new PassThrough());
+      req.method = 'GET';
+      req.url = '/dashboard';
+      req.headers = { host: 'localhost' };
+
+      const res = new http.ServerResponse(req);
+      res.write = () => true;
+      res.end = () => resolve(res.statusCode);
+      prodApp(req, res, () => {});
+      req.push(null);
+    });
+
+    process.env.NODE_ENV = prevEnv;
+    delete require.cache[require.resolve('../server')];
+    assert.equal(status, 200);
+  });
 });

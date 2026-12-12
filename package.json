@@ -1,0 +1,13 @@
+{
+  "name": "personal-habit-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal Habit Tracker — Full-Stack MERN Application",
+  "scripts": {
+    "build": "npm install --prefix backend --omit=dev && npm install --prefix frontend --include=dev && npm run build --prefix frontend",
+    "start": "npm start --prefix backend"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
