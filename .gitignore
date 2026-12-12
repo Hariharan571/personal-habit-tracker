@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment variables (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+
+# Local MongoDB dev data
+.local-mongodb-data/
+
+# Test coverage & logs
+coverage/
+*.log
+npm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
